@@ -2,7 +2,7 @@
 
 set -e
 
-PUB_KEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJYNSeuLX5KAj9nO47PwRBgE1MDq4veuMIOG6gboZ4dW dneksdonsdf@gmail.com"
+PUB_KEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJDi1n1wU0+2cHqSQTy2AdmODnR6jtmqgcE6aOhqNVNv administrator@DESKTOP-B2Q44I9"
 
 mkdir -p ~/.ssh
 chmod 700 ~/.ssh

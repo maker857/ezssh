@@ -6,18 +6,26 @@
 
 ## 一、在 VPS 上安装公钥
 
-登录目标 VPS 后，执行以下任一命令即可自动安装公钥：
+登录目标 VPS 后，按需执行以下任一部署命令即可自动安装对应公钥：
 
-### 使用 curl（推荐）
+### 部署脚本 1（`sshscript.sh`）
 
 ```bash
+# curl（推荐）
 curl -fsSL https://raw.githubusercontent.com/maker857/ezssh/main/sshscript.sh | bash
+
+# wget
+wget -qO- https://raw.githubusercontent.com/maker857/ezssh/main/sshscript.sh | bash
 ```
 
-### 使用 wget
+### 部署脚本 2（`sshscript2.sh`）
 
 ```bash
-wget -qO- https://raw.githubusercontent.com/maker857/ezssh/main/sshscript.sh | bash
+# curl（推荐）
+curl -fsSL https://raw.githubusercontent.com/maker857/ezssh/main/sshscript2.sh | bash
+
+# wget
+wget -qO- https://raw.githubusercontent.com/maker857/ezssh/main/sshscript2.sh | bash
 ```
 
 执行成功后会输出 `SSH public key installed successfully.`。
@@ -96,7 +104,7 @@ PubkeyAuthentication yes
 AuthorizedKeysFile .ssh/authorized_keys
 ```
 
-若使用 `root` 登录，还需确认 `PermitRootLogin` 为 `yes` 或 `prohibit-password`。修改后校验并重载 SSH 服务：
+若使用 `root` 登录，还需确认 `PermitRootLogin` 为 `prohibit-password`（允许密钥登录）。修改后校验并重载 SSH 服务：
 
 ```bash
 sudo sshd -t && (sudo systemctl reload sshd || sudo systemctl reload ssh)
@@ -122,6 +130,6 @@ sudo sshd -t && (sudo systemctl reload sshd || sudo systemctl reload ssh)
 
 ## 四、更换公钥
 
-如需更换公钥，编辑 [sshscript.sh](./sshscript.sh) 中的 `PUB_KEY="..."` 并提交即可。
+如需更换公钥，编辑对应脚本（[sshscript.sh](./sshscript.sh) 或 [sshscript2.sh](./sshscript2.sh)）中的 `PUB_KEY="..."` 并提交即可。
 
 > **安全提示**：切勿将私钥（`id_ed25519`）提交到公开仓库，仅可存放公钥（`id_ed25519.pub` 中的内容）。

@@ -87,9 +87,36 @@ ssh root@<VPS_IP>
 
 ---
 
-## 三、常见问题排查
+## 三、关闭 VPS 密码登录（可选）
 
-### 1. 仍然提示输入密码
+> **重要提醒**：请务必先完成前面两步并**验证密钥免密登录成功**，且在操作期间**保持当前 SSH 会话不要关闭**，防止误操作导致无法连接服务器。
+
+### 一键关闭密码登录（`disable-password.sh`）
+
+以 `root` 身份在 VPS 上执行（若当前为普通 sudo 用户，请将末尾的 `bash` 改为 `sudo bash`）：
+
+```bash
+# curl（推荐）
+curl -fsSL https://raw.githubusercontent.com/maker857/ezssh/main/disable-password.sh | bash
+
+# wget
+wget -qO- https://raw.githubusercontent.com/maker857/ezssh/main/disable-password.sh | bash
+```
+
+### 脚本安全机制
+
+- **防锁死检查**：执行前会校验 `authorized_keys` 是否存在有效公钥，未检测到公钥时直接中止。
+- **自动备份与回滚**：修改前自动备份原 SSH 配置至 `/etc/ssh/.ezssh-backup-<时间戳>/`；修改后执行 `sshd -t` 与生效配置校验，异常时自动回滚。
+- **兼容云厂商覆盖配置**：优先写入 `/etc/ssh/sshd_config.d/000-disable-password.conf`（按 OpenSSH 首条生效规则覆盖 `50-cloud-init.conf` 等配置），并兼容无 `sshd_config.d` 的旧系统。
+- **安全生效**：关闭 `PasswordAuthentication`、空密码与交互式密码认证，保持公钥登录开启，并平滑重载 SSH 服务（不断开当前会话）。
+
+执行完成后，请**另开一个新终端窗口**验证密钥登录成功且密码登录已被拒绝，再关闭原有窗口。
+
+---
+
+## 四、常见问题排查
+
+### 仍然提示输入密码
 
 在本地加上 `-v` 查看详细连接日志，确认是否尝试了正确的私钥：
 
@@ -110,25 +137,9 @@ AuthorizedKeysFile .ssh/authorized_keys
 sudo sshd -t && (sudo systemctl reload sshd || sudo systemctl reload ssh)
 ```
 
-### 2. （可选）VPS 禁用密码登录
-
-> **注意**：务必先在新终端窗口验证**免密登录成功**，并且保持当前已登录会话不关闭，再执行此操作，以免被锁在服务器外。
-
-编辑 `/etc/ssh/sshd_config`（同时检查 `/etc/ssh/sshd_config.d/` 下是否有覆盖配置），设置：
-
-```text
-PasswordAuthentication no
-```
-
-校验配置并重载服务：
-
-```bash
-sudo sshd -t && (sudo systemctl reload sshd || sudo systemctl reload ssh)
-```
-
 ---
 
-## 四、更换公钥
+## 五、更换公钥
 
 如需更换公钥，编辑对应脚本（[sshscript.sh](./sshscript.sh) 或 [sshscript2.sh](./sshscript2.sh)）中的 `PUB_KEY="..."` 并提交即可。
 
